@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JobMail — Personal Job Application Email Assistant</title>
+    <meta
+      name="description"
+      content="Personal job application email assistant for sending predefined Flutter Developer applications with an automatically attached PDF CV through Gmail."
+    />
+    <meta property="og:title" content="JobMail — Personal Job Application Email Assistant" />
+    <meta
+      property="og:description"
+      content="Send predefined job application emails with your locally stored PDF CV directly via Gmail."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/style.css" />
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#mainContent">Skip to main content</a>
+
+    <div class="app-shell">
+      <!-- Mobile sidebar backdrop -->
+      <div id="sidebarBackdrop" class="sidebar-backdrop" hidden></div>
+
+      <!-- Sidebar Navigation -->
+      <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+        <div class="sidebar-header">
+          <a href="#dashboard" class="brand-link" data-nav="dashboard">
+            <img
+              src="./assets/icons/jobmail-logo.svg"
+              alt=""
+              width="32"
+              height="32"
+              class="brand-icon"
+              aria-hidden="true"
+            />
+            <span class="brand-name">JobMail</span>
+          </a>
+          <button
+            type="button"
+            id="closeSidebarBtn"
+            class="icon-btn mobile-only"
+            aria-label="Close navigation menu"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Workspace sections">
+          <button type="button" class="nav-item is-active" data-nav="dashboard" aria-current="page">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
+              <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
+              <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
+            </svg>
+            <span>Dashboard</span>
+          </button>
+
+          <button type="button" class="nav-item" data-nav="settings">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span>Settings</span>
+          </button>
+
+          <button type="button" class="nav-item" data-nav="about">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <span>About</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-account">
+            <div class="sidebar-account-label">Gmail Account</div>
+            <div id="sidebarAccountStatus" class="sidebar-account-value">Not connected</div>
+            <div id="sidebarTokenExpiry" class="sidebar-account-meta" hidden></div>
+          </div>
+          <button type="button" id="sidebarAuthBtn" class="btn btn-secondary btn-full">
+            Connect Gmail
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Workspace -->
+      <div class="workspace">
+        <!-- Header -->
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              type="button"
+              id="openSidebarBtn"
+              class="icon-btn mobile-only"
+              aria-label="Open navigation menu"
+              aria-controls="sidebar"
+              aria-expanded="false"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+              </svg>
+            </button>
+            <h1 id="pageTitle" class="page-title">Dashboard</h1>
+          </div>
+
+          <div class="topbar-right">
+            <div id="headerConnectionInfo" class="connection-summary" aria-live="polite">
+              <span id="headerStatusIcon" class="status-icon is-disconnected" aria-hidden="true"></span>
+              <span id="headerStatusText" class="connection-text">Gmail not connected</span>
+            </div>
+
+            <!-- Official-style Google Sign-In / Disconnect action -->
+            <button type="button" id="headerConnectBtn" class="gsi-btn">
+              <span class="gsi-btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" width="18" height="18">
+                  <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+                  <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+                  <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
+                  <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+                </svg>
+              </span>
+              <span class="gsi-btn-label">Connect Gmail</span>
+            </button>
+
+            <button type="button" id="headerDisconnectBtn" class="btn btn-ghost" hidden>
+              Disconnect
+            </button>
+          </div>
+        </header>
+
+        <!-- Main Viewport -->
+        <main id="mainContent" class="main-content">
+          <!-- Setup Notice Banner (shown only if no Client ID configured) -->
+          <div id="setupNoticeBanner" class="inline-notice" hidden>
+            <div class="inline-notice-body">
+              <strong>Google OAuth Client ID required to connect Gmail.</strong>
+              <span>Add your Web Application Client ID in Settings before sending applications.</span>
+            </div>
+            <button type="button" id="bannerOpenSettingsBtn" class="btn btn-secondary btn-sm">
+              Open Settings
+            </button>
+          </div>
+
+          <!-- Hidden shared PDF file input -->
+          <input
+            type="file"
+            id="cvFileInput"
+            accept="application/pdf,.pdf"
+            class="sr-only"
+            aria-label="Upload PDF CV"
+          />
+
+          <!-- ==================== VIEW: DASHBOARD ==================== -->
+          <section id="view-dashboard" class="view-section is-active" aria-labelledby="composeHeading">
+            <div class="dashboard-grid">
+              <!-- Primary Column: Compose Application -->
+              <article class="panel compose-panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 id="composeHeading" class="panel-title">Compose Application</h2>
+                    <p class="panel-subtitle">Predefined Flutter Developer template · Locked against accidental edits</p>
+                  </div>
+                </div>
+
+                <form id="composeForm" class="compose-form" novalidate>
+                  <!-- Recipient Input -->
+                  <div class="field-group">
+                    <label for="recipientEmail" class="field-label">
+                      Recruiter Email Address
+                    </label>
+                    <div class="input-wrapper">
+                      <input
+                        type="email"
+                        id="recipientEmail"
+                        name="recipientEmail"
+                        class="text-input"
+                        placeholder="recruiter@company.com"
+                        autocomplete="email"
+                        spellcheck="false"
+                        required
+                        aria-describedby="recipientHint recipientError"
+                      />
+                      <button
+                        type="button"
+                        id="clearRecipientBtn"
+                        class="input-clear-btn"
+                        aria-label="Clear recipient email"
+                        hidden
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <line x1="18" y1="6" x2="6" y2="18"></line>
+                          <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                      </button>
+                    </div>
+                    <p id="recipientHint" class="field-hint">
+                      Enter a single hiring manager or recruiter email address.
+                    </p>
+                    <p id="recipientError" class="field-error" role="alert" hidden></p>
+                  </div>
+
+                  <hr class="divider" />
+
+                  <!-- Fixed Subject Preview -->
+                  <div class="field-group">
+                    <div class="field-label-row">
+                      <span class="field-label">Subject</span>
+                      <span class="locked-meta">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        Read-only
+                      </span>
+                    </div>
+                    <div id="fixedSubjectPreview" class="readonly-subject" aria-readonly="true"></div>
+                  </div>
+
+                  <!-- Fixed Body Preview -->
+                  <div class="field-group">
+                    <div class="field-label-row">
+                      <span class="field-label">Email Body Preview</span>
+                      <div class="segmented-control" role="tablist" aria-label="Email body preview format">
+                        <button
+                          type="button"
+                          id="previewModeHtmlBtn"
+                          class="segmented-btn is-active"
+                          role="tab"
+                          aria-selected="true"
+                        >
+                          Formatted
+                        </button>
+                        <button
+                          type="button"
+                          id="previewModePlainBtn"
+                          class="segmented-btn"
+                          role="tab"
+                          aria-selected="false"
+                        >
+                          Plain text
+                        </button>
+                      </div>
+                    </div>
+
+                    <div id="bodyPreviewFormatted" class="email-preview-box" aria-readonly="true"></div>
+                    <pre id="bodyPreviewPlain" class="email-preview-plain" aria-readonly="true" hidden></pre>
+                  </div>
+
+                  <hr class="divider" />
+
+                  <!-- Inline Attachment Summary -->
+                  <div class="compose-attachment-row">
+                    <div class="compose-attachment-info">
+                      <span class="compose-attachment-label">Attachment</span>
+                      <span id="composeAttachmentMeta" class="compose-attachment-value">No CV uploaded</span>
+                    </div>
+                    <button type="button" id="composeUploadCvBtn" class="btn-link">
+                      Upload CV
+                    </button>
+                  </div>
+
+                  <!-- Readiness & Primary CTA -->
+                  <div class="compose-footer">
+                    <div id="readinessChecklist" class="readiness-meta" aria-live="polite">
+                      <span id="readyGmail" class="readiness-item is-missing">Gmail required</span>
+                      <span class="meta-sep" aria-hidden="true">·</span>
+                      <span id="readyCv" class="readiness-item is-missing">CV required</span>
+                      <span class="meta-sep" aria-hidden="true">·</span>
+                      <span id="readyRecipient" class="readiness-item is-missing">Recipient required</span>
+                    </div>
+
+                    <button type="submit" id="sendApplicationBtn" class="btn btn-primary btn-lg" disabled>
+                      <span id="sendBtnSpinner" class="spinner" hidden aria-hidden="true"></span>
+                      <svg id="sendBtnIcon" class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                      </svg>
+                      <span id="sendBtnLabel">Send Application</span>
+                    </button>
+                  </div>
+                </form>
+              </article>
+
+              <!-- Secondary Column: CV Attachment & Recent Activity -->
+              <div class="secondary-column">
+                <!-- CV Attachment Card -->
+                <article class="panel cv-panel" aria-labelledby="cvHeading">
+                  <div class="panel-header">
+                    <div>
+                      <h2 id="cvHeading" class="panel-title">CV Attachment</h2>
+                      <p id="cvCardSubtitle" class="panel-subtitle">Loaded from assets or local IndexedDB</p>
+                    </div>
+                  </div>
+
+                  <!-- Empty CV State -->
+                  <div id="cvEmptyState" class="cv-empty">
+                    <div
+                      id="cvDropzone"
+                      class="dropzone"
+                      role="button"
+                      tabindex="0"
+                      aria-label="Upload PDF CV file"
+                    >
+                      <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="12" y1="18" x2="12" y2="12"></line>
+                        <polyline points="9 15 12 12 15 15"></polyline>
+                      </svg>
+                      <p class="dropzone-title">No CV attached</p>
+                      <p id="cvDropzoneSub" class="dropzone-sub">
+                        Drop your PDF resume here or click to select from your device (up to 10 MB).
+                      </p>
+                      <span class="btn btn-secondary btn-sm dropzone-cta">Upload CV</span>
+                    </div>
+                    <div class="cv-empty-actions">
+                      <button type="button" id="restoreDefaultCvBtn" class="btn-link">
+                        Use default resume from assets
+                      </button>
+                    </div>
+                    <p class="privacy-caption">
+                      Custom uploaded CVs stay locally inside IndexedDB on this browser profile only.
+                    </p>
+                  </div>
+
+                  <!-- Loaded CV State -->
+                  <div id="cvLoadedState" class="cv-loaded" hidden>
+                    <div class="cv-file-row">
+                      <div class="pdf-mark" aria-hidden="true">PDF</div>
+                      <div class="cv-file-details">
+                        <div id="cvFilename" class="cv-filename"></div>
+                        <div id="cvFileMeta" class="cv-file-meta"></div>
+                        <div id="cvStatusText" class="cv-status-ready">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                          </svg>
+                          <span id="cvStatusLabel">Verified PDF · Automatically attached</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="cv-actions">
+                      <button type="button" id="replaceCvBtn" class="btn btn-secondary btn-sm">
+                        Replace CV
+                      </button>
+                      <button type="button" id="useDefaultCvLoadedBtn" class="btn btn-ghost btn-sm" hidden>
+                        Use default
+                      </button>
+                      <button type="button" id="removeCvBtn" class="btn btn-danger-ghost btn-sm">
+                        Remove CV
+                      </button>
+                    </div>
+                  </div>
+                </article>
+
+                <!-- Activity Card -->
+                <article class="panel activity-panel" aria-labelledby="activityHeading">
+                  <div class="panel-header activity-header">
+                    <div>
+                      <h2 id="activityHeading" class="panel-title">Recent Activity</h2>
+                      <p id="activitySummaryMeta" class="panel-subtitle">0 applications logged</p>
+                    </div>
+                    <button type="button" id="clearHistoryBtn" class="btn-link btn-link-muted" hidden>
+                      Clear
+                    </button>
+                  </div>
+
+                  <div class="activity-toolbar">
+                    <div class="segmented-control" role="tablist" aria-label="Filter sending activity">
+                      <button type="button" class="segmented-btn is-active" data-activity-filter="all" role="tab" aria-selected="true">
+                        All
+                      </button>
+                      <button type="button" class="segmented-btn" data-activity-filter="success" role="tab" aria-selected="false">
+                        Sent
+                      </button>
+                      <button type="button" class="segmented-btn" data-activity-filter="failed" role="tab" aria-selected="false">
+                        Failed
+                      </button>
+                    </div>
+                  </div>
+
+                  <div id="activityEmptyState" class="empty-state">
+                    <p class="empty-state-title">No sending attempts yet</p>
+                    <p class="empty-state-desc">
+                      Confirmed Gmail deliveries and any failed attempts will be logged here locally.
+                    </p>
+                  </div>
+
+                  <ul id="activityList" class="activity-list" hidden></ul>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW: SETTINGS ==================== -->
+          <section id="view-settings" class="view-section" hidden aria-labelledby="settingsHeading">
+            <div class="single-column-layout">
+              <!-- Google OAuth Configuration -->
+              <article class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 id="settingsHeading" class="panel-title">Google Configuration</h2>
+                    <p class="panel-subtitle">
+                      Connect a browser-safe Google OAuth 2.0 Web Client ID for Gmail sending. Never enter a client secret.
+                    </p>
+                  </div>
+                </div>
+
+                <form id="googleConfigForm" class="settings-form" novalidate>
+                  <div class="field-group">
+                    <label for="googleClientIdInput" class="field-label">
+                      Google OAuth Client ID
+                    </label>
+                    <input
+                      type="text"
+                      id="googleClientIdInput"
+                      class="text-input mono-input"
+                      placeholder="123456789012-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.apps.googleusercontent.com"
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                    <p id="clientIdError" class="field-error" role="alert" hidden></p>
+                    <p class="field-hint">
+                      Stored non-sensitively in your browser's LocalStorage. Access tokens are kept in memory only.
+                    </p>
+                  </div>
+
+                  <div class="settings-btn-row">
+                    <button type="submit" id="saveClientIdBtn" class="btn btn-primary">
+                      Save Configuration
+                    </button>
+                    <button type="button" id="resetClientIdBtn" class="btn btn-secondary">
+                      Clear Client ID
+                    </button>
+                  </div>
+                </form>
+
+                <hr class="divider" />
+
+                <div class="kv-row">
+                  <div class="kv-meta">
+                    <div class="kv-label">Authorized JavaScript Origin</div>
+                    <div id="currentOriginValue" class="kv-value mono-text"></div>
+                  </div>
+                  <button type="button" id="copyOriginBtn" class="btn btn-secondary btn-sm">
+                    Copy origin
+                  </button>
+                </div>
+
+                <hr class="divider" />
+
+                <div class="kv-row">
+                  <div class="kv-meta">
+                    <div class="kv-label">Gmail Connection Status</div>
+                    <div id="settingsGmailStatus" class="kv-value">Not connected</div>
+                    <div id="settingsGmailMeta" class="field-hint"></div>
+                  </div>
+                  <div class="settings-btn-row">
+                    <button type="button" id="settingsConnectBtn" class="btn btn-secondary btn-sm">
+                      Connect Gmail
+                    </button>
+                    <button type="button" id="settingsDisconnectBtn" class="btn btn-danger-ghost btn-sm" hidden>
+                      Disconnect Gmail
+                    </button>
+                  </div>
+                </div>
+              </article>
+
+              <!-- CV Management -->
+              <article class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">CV Management</h2>
+                    <p class="panel-subtitle">
+                      Manage the PDF resume stored in IndexedDB on this browser profile.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="kv-row">
+                  <div class="kv-meta">
+                    <div class="kv-label">Stored CV File</div>
+                    <div id="settingsCvFilename" class="kv-value">No CV uploaded</div>
+                    <div id="settingsCvMeta" class="field-hint">
+                      Upload a PDF once and JobMail will restore it automatically on future visits.
+                    </div>
+                  </div>
+                  <div class="settings-btn-row">
+                    <button type="button" id="settingsUploadCvBtn" class="btn btn-secondary btn-sm">
+                      Upload CV
+                    </button>
+                    <button type="button" id="settingsRestoreDefaultCvBtn" class="btn btn-ghost btn-sm" hidden>
+                      Use default resume
+                    </button>
+                    <button type="button" id="settingsDeleteCvBtn" class="btn btn-danger-ghost btn-sm" hidden>
+                      Delete CV
+                    </button>
+                  </div>
+                </div>
+
+                <hr class="divider" />
+
+                <div class="kv-row">
+                  <div class="kv-meta">
+                    <label for="maxCvSizeSelect" class="kv-label">Maximum PDF File Size</label>
+                    <div class="field-hint">
+                      Gmail enforces a 25 MB encoded limit; keeping your CV under 15 MB ensures fast, reliable delivery.
+                    </div>
+                  </div>
+                  <select id="maxCvSizeSelect" class="select-input" aria-label="Maximum PDF file size">
+                    <option value="5">5 MB</option>
+                    <option value="10">10 MB (Recommended)</option>
+                    <option value="15">15 MB</option>
+                    <option value="18">18 MB</option>
+                  </select>
+                </div>
+
+                <hr class="divider" />
+
+                <p class="privacy-note-text">
+                  <strong>Browser-specific storage:</strong> IndexedDB data lives exclusively inside this browser profile on this device. It does not synchronize across different browsers or devices, and clearing site data will remove the stored CV.
+                </p>
+              </article>
+
+              <!-- Application Information -->
+              <article class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Application Information</h2>
+                    <p class="panel-subtitle">Version, scope, storage architecture, and privacy posture.</p>
+                  </div>
+                </div>
+
+                <dl class="info-list">
+                  <div class="info-item">
+                    <dt>Application Version</dt>
+                    <dd id="appVersionValue" class="mono-text">1.0.0</dd>
+                  </div>
+                  <div class="info-item">
+                    <dt>OAuth Scope Requested</dt>
+                    <dd id="oauthScopeValue" class="mono-text">https://www.googleapis.com/auth/gmail.send</dd>
+                  </div>
+                  <div class="info-item">
+                    <dt>Sender Signature</dt>
+                    <dd>Abu Sufian · Mobile Application Developer · md.abusufiansobuj@gmail.com</dd>
+                  </div>
+                  <div class="info-item">
+                    <dt>Storage Engines</dt>
+                    <dd>IndexedDB (PDF CV binary) · LocalStorage (Client ID, preferences, send log) · Memory only (OAuth token)</dd>
+                  </div>
+                  <div class="info-item">
+                    <dt>Privacy Guarantee</dt>
+                    <dd>Static client-side app with zero backend servers. No CV files or OAuth tokens are ever committed or sent to third-party servers.</dd>
+                  </div>
+                </dl>
+              </article>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW: ABOUT ==================== -->
+          <section id="view-about" class="view-section" hidden aria-labelledby="aboutHeading">
+            <div class="single-column-layout">
+              <article class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 id="aboutHeading" class="panel-title">About JobMail</h2>
+                    <p class="panel-subtitle">
+                      A focused personal assistant for sending consistent Flutter Developer job applications via Gmail.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="prose-block">
+                  <p>
+                    JobMail streamlines recurring recruiter outreach into a reliable, mistake-free workflow. Your email subject and application letter are locked in configuration so you never send typos or mismatched text, while your PDF CV stays ready in your browser's local IndexedDB database.
+                  </p>
+                </div>
+
+                <hr class="divider" />
+
+                <h3 class="section-subheading">Workflow</h3>
+                <ol class="workflow-steps">
+                  <li>
+                    <span class="step-num">01</span>
+                    <div>
+                      <strong>Connect Gmail</strong>
+                      <p>Authorize send-only permission using Google Identity Services. Your access token remains strictly in browser memory.</p>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="step-num">02</span>
+                    <div>
+                      <strong>Upload your CV once</strong>
+                      <p>Select your PDF resume from your computer. JobMail validates the PDF header and stores it locally in IndexedDB across browser sessions.</p>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="step-num">03</span>
+                    <div>
+                      <strong>Enter recruiter email & review</strong>
+                      <p>Type the hiring manager's email address, verify the attachment and locked message preview, and review the confirmation modal.</p>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="step-num">04</span>
+                    <div>
+                      <strong>Confirm & send via Gmail API</strong>
+                      <p>JobMail constructs a standards-compliant MIME multipart email (HTML + plain-text + Base64 PDF attachment) and dispatches it directly through Gmail.</p>
+                    </div>
+                  </li>
+                </ol>
+
+                <hr class="divider" />
+
+                <h3 class="section-subheading">Security & Privacy Design</h3>
+                <ul class="bullet-list">
+                  <li>Requests only the minimal <code>gmail.send</code> permission — JobMail never reads your inbox or contacts.</li>
+                  <li>OAuth access tokens stay strictly in JavaScript memory and expire automatically without being written to LocalStorage.</li>
+                  <li>No OAuth client secrets, backend proxies, analytics trackers, or committed CV files exist in this repository.</li>
+                  <li>Fully compatible with static GitHub Pages hosting, including subdirectory URLs.</li>
+                </ul>
+              </article>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: CONFIRM SEND ==================== -->
+    <div id="confirmSendModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmSendTitle" hidden>
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h2 id="confirmSendTitle" class="modal-title">Confirm Application Email</h2>
+          <button type="button" id="closeConfirmSendBtn" class="icon-btn" aria-label="Close confirmation dialog">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <p class="modal-lead">
+            Please verify the details below before sending through your connected Gmail account.
+          </p>
+
+          <dl class="confirm-details">
+            <div class="confirm-row">
+              <dt>Recipient</dt>
+              <dd id="confirmRecipient" class="mono-text"></dd>
+            </div>
+            <div class="confirm-row">
+              <dt>Subject</dt>
+              <dd id="confirmSubject"></dd>
+            </div>
+            <div class="confirm-row">
+              <dt>Attachment</dt>
+              <dd id="confirmAttachment"></dd>
+            </div>
+            <div id="confirmSenderRow" class="confirm-row" hidden>
+              <dt>Sending via</dt>
+              <dd id="confirmSender" class="mono-text"></dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelSendModalBtn" class="btn btn-secondary">
+            Cancel
+          </button>
+          <button type="button" id="confirmSendBtn" class="btn btn-primary">
+            <span id="modalSendSpinner" class="spinner" hidden aria-hidden="true"></span>
+            <span id="modalSendLabel">Confirm & Send</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: CONFIRM DESTRUCTIVE ACTION ==================== -->
+    <div id="confirmActionModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmActionTitle" hidden>
+      <div class="modal-dialog modal-sm">
+        <div class="modal-header">
+          <h2 id="confirmActionTitle" class="modal-title">Confirm Action</h2>
+          <button type="button" id="closeConfirmActionBtn" class="icon-btn" aria-label="Close dialog">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p id="confirmActionMessage" class="modal-lead"></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="cancelActionBtn" class="btn btn-secondary">Cancel</button>
+          <button type="button" id="proceedActionBtn" class="btn btn-danger">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

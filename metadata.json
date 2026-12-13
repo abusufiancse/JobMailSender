@@ -1,0 +1,6 @@
+{
+  "name": "JobMail",
+  "description": "Personal job application email assistant for sending predefined Flutter Developer applications with an automatically attached PDF CV through Gmail.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

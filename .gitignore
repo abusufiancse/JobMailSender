@@ -1,0 +1,22 @@
+# Dependencies & build output
+node_modules/
+build/
+dist/
+coverage/
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+firebase-applet-config.json
+
+# Personal CV / Resume PDFs (ignore stray PDFs except the explicitly configured asset resume)
+*.pdf
+!assets/Mobile_Application_Developer_Abu_Sufian_Resume.pdf
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
